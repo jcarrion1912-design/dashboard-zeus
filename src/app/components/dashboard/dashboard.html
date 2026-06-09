@@ -1,0 +1,164 @@
+<div class="dashboard-wrapper">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-icon">⚡</div>
+      <span class="brand-name">ZEUS</span>
+    </div>
+    <nav class="sidebar-nav">
+      <a class="nav-item active">
+        <span class="nav-icon">⊞</span>
+        <span>Dashboard</span>
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <button class="logout-btn">
+        <span>↩</span> Cerrar sesión
+      </button>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
+
+    <!-- TOP BAR -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <h1 class="page-title">Dashboard</h1>
+        <span class="page-sub">Panel de Estudiante</span>
+      </div>
+      <div class="topbar-right">
+        <div class="notif-btn">
+          🔔
+          <span class="notif-badge">2</span>
+        </div>
+        <div class="topbar-avatar">
+          <img [src]="estudiante?.fotoUrl || 'assets/default-avatar.png'" alt="Avatar">
+        </div>
+      </div>
+    </header>
+
+    <!-- WELCOME CARD -->
+    <section class="welcome-card">
+      <div class="welcome-left">
+        <p class="welcome-greeting">Bienvenido,</p>
+        <div class="student-info">
+          <div class="avatar-container">
+            <img
+              [src]="estudiante?.fotoUrl || 'assets/default-avatar.png'"
+              alt="Foto de perfil"
+              class="avatar-img">
+            <label class="avatar-edit-btn" for="foto-input" title="Cambiar foto">
+              ✏️
+            </label>
+            <input
+              id="foto-input"
+              type="file"
+              accept="image/*"
+              class="foto-input-hidden"
+              (change)="onFotoSeleccionada($event)">
+          </div>
+          <div class="student-details">
+            <h2 class="student-name">{{ estudiante?.nombre || 'Cargando...' }}</h2>
+            <p class="student-meta">ID: {{ estudiante?.id }}</p>
+            <p class="student-meta">Carrera: {{ estudiante?.carrera }}</p>
+            <p class="student-meta">Ciclo Actual: {{ estudiante?.ciclo }}° Ciclo</p>
+          </div>
+        </div>
+      </div>
+      <div class="welcome-deco"></div>
+    </section>
+
+    <!-- STATUS CARDS -->
+    <section class="status-grid">
+
+      <div class="status-card card-asesor">
+        <div class="card-label">Asesor Asignado</div>
+        <div class="card-body">
+          <div class="card-icon">👥</div>
+          <div *ngIf="solicitudActiva?.asesorNombre; else sinAsesor">
+            <p class="card-value">{{ solicitudActiva?.asesorNombre }}</p>
+            <span class="badge badge-green">Asignado</span>
+          </div>
+          <ng-template #sinAsesor>
+            <p class="card-empty">Aún no tienes un asesor asignado</p>
+          </ng-template>
+        </div>
+      </div>
+
+      <div class="status-card card-estado">
+        <div class="card-label">Estado de Atención</div>
+        <div class="card-body">
+          <div class="card-icon">🟢</div>
+          <div *ngIf="solicitudActiva; else sinSolicitud">
+            <p class="card-value">{{ solicitudActiva.estado | titlecase }}</p>
+            <span class="badge" [ngClass]="{
+              'badge-yellow': solicitudActiva.estado === 'pendiente',
+              'badge-blue': solicitudActiva.estado === 'en_atencion',
+              'badge-green': solicitudActiva.estado === 'resuelto'
+            }">{{ solicitudActiva.estado | titlecase }}</span>
+          </div>
+          <ng-template #sinSolicitud>
+            <p class="card-empty">Sin solicitud activa</p>
+          </ng-template>
+        </div>
+      </div>
+
+      <div class="status-card card-tiempo">
+        <div class="card-label">Tiempo de Atención Estimada</div>
+        <div class="card-body">
+          <div class="card-icon">⏱️</div>
+          <p class="card-value" *ngIf="solicitudActiva?.tiempoEstimado; else sinTiempo">
+            {{ solicitudActiva?.tiempoEstimado }} min
+          </p>
+          <ng-template #sinTiempo>
+            <p class="card-empty">—</p>
+          </ng-template>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- HISTORIAL -->
+    <section class="historial-section">
+      <div class="section-header">
+        <h3 class="section-title">Historial de Solicitudes</h3>
+        <button class="btn-new" (click)="nuevaSolicitud()">+ Nueva Solicitud</button>
+      </div>
+
+      <div class="historial-table-wrapper">
+        <table class="historial-table" *ngIf="historial.length > 0; else sinHistorial">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Fecha</th>
+              <th>Asesor</th>
+              <th>Estado</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let item of historial">
+              <td>#{{ item.id }}</td>
+              <td>{{ item.fechaCreacion | date:'dd/MM/yyyy' }}</td>
+              <td>{{ item.asesorNombre || '—' }}</td>
+              <td>
+                <span class="badge" [ngClass]="{
+                  'badge-yellow': item.estado === 'pendiente',
+                  'badge-blue': item.estado === 'en_atencion',
+                  'badge-green': item.estado === 'resuelto'
+                }">{{ item.estado | titlecase }}</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <ng-template #sinHistorial>
+          <div class="empty-state">
+            <p>No tienes solicitudes anteriores.</p>
+          </div>
+        </ng-template>
+      </div>
+    </section>
+
+  </main>
+</div>
