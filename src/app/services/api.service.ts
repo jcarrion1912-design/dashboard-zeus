@@ -3,7 +3,7 @@ import {
   Firestore,
   doc, getDoc, collection,
   query, where, getDocs,
-  addDoc, updateDoc, orderBy
+  addDoc, updateDoc
 } from '@angular/fire/firestore';
 import {
   Storage,
@@ -42,36 +42,39 @@ export class ApiService {
 
   async getSolicitudActiva(estudianteId: string): Promise<Solicitud | null> {
     const col = collection(this.firestore, 'solicitudes');
-    const q = query(
-      col,
-      where('estudianteId', '==', estudianteId),
-      where('estado', 'in', ['pendiente', 'en_atencion'])
-    );
+    const q = query(col, where('estudianteId', '==', estudianteId));
     const snap = await getDocs(q);
-    if (!snap.empty) {
-      const d = snap.docs[0];
-      return {
+    const solicitudes = snap.docs
+      .map(d => ({
         id: d.id,
         ...d.data(),
         fechaCreacion: d.data()['fechaCreacion']?.toDate()
-      } as Solicitud;
-    }
-    return null;
+      } as Solicitud))
+      .filter(s => s.estado === 'pendiente' || s.estado === 'en_atencion')
+      .sort((a, b) => {
+        const aTime = a.fechaCreacion instanceof Date ? a.fechaCreacion.getTime() : 0;
+        const bTime = b.fechaCreacion instanceof Date ? b.fechaCreacion.getTime() : 0;
+        return bTime - aTime;
+      });
+
+    return solicitudes[0] ?? null;
   }
 
   async getHistorial(estudianteId: string): Promise<Solicitud[]> {
     const col = collection(this.firestore, 'solicitudes');
-    const q = query(
-      col,
-      where('estudianteId', '==', estudianteId),
-      orderBy('fechaCreacion', 'desc')
-    );
+    const q = query(col, where('estudianteId', '==', estudianteId));
     const snap = await getDocs(q);
-    return snap.docs.map(d => ({
-      id: d.id,
-      ...d.data(),
-      fechaCreacion: d.data()['fechaCreacion']?.toDate()
-    } as Solicitud));
+    return snap.docs
+      .map(d => ({
+        id: d.id,
+        ...d.data(),
+        fechaCreacion: d.data()['fechaCreacion']?.toDate()
+      } as Solicitud))
+      .sort((a, b) => {
+        const aTime = a.fechaCreacion instanceof Date ? a.fechaCreacion.getTime() : 0;
+        const bTime = b.fechaCreacion instanceof Date ? b.fechaCreacion.getTime() : 0;
+        return bTime - aTime;
+      });
   }
 
   async crearSolicitud(estudianteId: string): Promise<void> {

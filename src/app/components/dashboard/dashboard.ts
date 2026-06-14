@@ -1,4 +1,4 @@
-import { Component, Inject, OnInit, PLATFORM_ID } from '@angular/core';
+import { ChangeDetectorRef, Component, Inject, NgZone, OnInit, PLATFORM_ID } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Estudiante } from '../../model/estudiante';
 import { Solicitud } from '../../model/solicitud';
@@ -26,6 +26,8 @@ export class DashboardComponent implements OnInit {
 
   constructor(
     private readonly apiService: ApiService,
+    private readonly ngZone: NgZone,
+    private readonly cdr: ChangeDetectorRef,
     @Inject(PLATFORM_ID) private readonly platformId: object
   ) {}
 
@@ -35,7 +37,9 @@ export class DashboardComponent implements OnInit {
       return;
     }
 
-    await this.cargarDatos();
+    this.ngZone.run(() => {
+      void this.cargarDatos();
+    });
   }
 
   async onFotoSeleccionada(event: Event): Promise<void> {
@@ -92,6 +96,7 @@ export class DashboardComponent implements OnInit {
       this.historial = [];
     } finally {
       this.loading = false;
+      this.cdr.detectChanges();
     }
   }
 }
