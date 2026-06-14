@@ -39,8 +39,26 @@
       </div>
     </header>
 
+    <section class="status-card" *ngIf="loading">
+      <div class="card-body">
+        <p class="card-empty">Cargando datos desde Firebase...</p>
+      </div>
+    </section>
+
+    <section class="status-card" *ngIf="error">
+      <div class="card-body">
+        <p class="card-empty">{{ error }}</p>
+      </div>
+    </section>
+
+    <section class="status-card" *ngIf="message">
+      <div class="card-body">
+        <p class="card-empty">{{ message }}</p>
+      </div>
+    </section>
+
     <!-- WELCOME CARD -->
-    <section class="welcome-card">
+    <section class="welcome-card" *ngIf="!loading">
       <div class="welcome-left">
         <p class="welcome-greeting">Bienvenido,</p>
         <div class="student-info">
@@ -57,10 +75,11 @@
               type="file"
               accept="image/*"
               class="foto-input-hidden"
-              (change)="onFotoSeleccionada($event)">
+              (change)="onFotoSeleccionada($event)"
+              [disabled]="saving">
           </div>
           <div class="student-details">
-            <h2 class="student-name">{{ estudiante?.nombre || 'Cargando...' }}</h2>
+            <h2 class="student-name">{{ estudiante?.nombre || 'Sin registro' }}</h2>
             <p class="student-meta">ID: {{ estudiante?.id }}</p>
             <p class="student-meta">Carrera: {{ estudiante?.carrera }}</p>
             <p class="student-meta">Ciclo Actual: {{ estudiante?.ciclo }}° Ciclo</p>
@@ -71,7 +90,7 @@
     </section>
 
     <!-- STATUS CARDS -->
-    <section class="status-grid">
+    <section class="status-grid" *ngIf="!loading">
 
       <div class="status-card card-asesor">
         <div class="card-label">Asesor Asignado</div>
@@ -121,10 +140,10 @@
     </section>
 
     <!-- HISTORIAL -->
-    <section class="historial-section">
+    <section class="historial-section" *ngIf="!loading">
       <div class="section-header">
         <h3 class="section-title">Historial de Solicitudes</h3>
-        <button class="btn-new" (click)="nuevaSolicitud()">+ Nueva Solicitud</button>
+        <button class="btn-new" (click)="nuevaSolicitud()" [disabled]="saving">+ Nueva Solicitud</button>
       </div>
 
       <div class="historial-table-wrapper">

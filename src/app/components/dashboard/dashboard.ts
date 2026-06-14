@@ -1,7 +1,9 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, Inject, OnInit, PLATFORM_ID } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Estudiante } from '../../model/estudiante';
 import { Solicitud } from '../../model/solicitud';
+import { ApiService } from '../../services/api.service';
+import { isPlatformBrowser } from '@angular/common';
 
 @Component({
   selector: 'app-dashboard',
@@ -12,34 +14,84 @@ import { Solicitud } from '../../model/solicitud';
 })
 export class DashboardComponent implements OnInit {
 
-  estudiante: Estudiante = {
-    id: 'i20240',
-    nombre: 'Juan Pérez García',
-    carrera: 'Ingeniería de Sistemas',
-    ciclo: 4,
-    fotoUrl: 'https://i.pravatar.cc/150?img=8'
-  };
+  estudiante: Estudiante | null = null;
+  solicitudActiva: Solicitud | null = null;
+  historial: Solicitud[] = [];
+  loading = true;
+  saving = false;
+  message = '';
+  error = '';
 
-  solicitudActiva: Solicitud = {
-    id: '001',
-    estudianteId: 'i20240',
-    asesorNombre: 'Prof. García',
-    estado: 'en_atencion',
-    fechaCreacion: new Date(),
-    tiempoEstimado: 15
-  };
+  private readonly estudianteId = 'i20240';
 
-  historial: Solicitud[] = [
-    { id: '001', estudianteId: 'i20240', asesorNombre: 'Prof. García', estado: 'en_atencion', fechaCreacion: new Date() },
-    { id: '002', estudianteId: 'i20240', asesorNombre: 'Prof. López', estado: 'resuelto', fechaCreacion: new Date('2026-06-01') },
-    { id: '003', estudianteId: 'i20240', asesorNombre: 'Prof. Torres', estado: 'resuelto', fechaCreacion: new Date('2026-05-20') }
-  ];
+  constructor(
+    private readonly apiService: ApiService,
+    @Inject(PLATFORM_ID) private readonly platformId: object
+  ) {}
 
-  ngOnInit(): void {}
+  async ngOnInit(): Promise<void> {
+    if (!isPlatformBrowser(this.platformId)) {
+      this.loading = false;
+      return;
+    }
 
-  onFotoSeleccionada(event: Event): void {}
+    await this.cargarDatos();
+  }
 
-  nuevaSolicitud(): void {
-    alert('Nueva solicitud creada');
+  async onFotoSeleccionada(event: Event): Promise<void> {
+    const input = event.target as HTMLInputElement;
+    const archivo = input.files?.[0];
+
+    if (!archivo || !this.estudiante?.id) {
+      return;
+    }
+
+    try {
+      this.saving = true;
+      this.error = '';
+      await this.apiService.subirFotoPerfil(this.estudiante.id, archivo);
+      await this.cargarDatos();
+      this.message = 'Foto de perfil actualizada.';
+    } catch (error) {
+      console.error(error);
+      this.error = 'No se pudo actualizar la foto de perfil.';
+    } finally {
+      this.saving = false;
+      input.value = '';
+    }
+  }
+
+  async nuevaSolicitud(): Promise<void> {
+    try {
+      this.saving = true;
+      this.error = '';
+      await this.apiService.crearSolicitud(this.estudianteId);
+      await this.cargarDatos();
+      this.message = 'Solicitud creada correctamente.';
+    } catch (error) {
+      console.error(error);
+      this.error = 'No se pudo crear la solicitud.';
+    } finally {
+      this.saving = false;
+    }
+  }
+
+  private async cargarDatos(): Promise<void> {
+    try {
+      this.loading = true;
+      this.error = '';
+      this.message = '';
+      this.estudiante = await this.apiService.getEstudiante(this.estudianteId);
+      this.solicitudActiva = await this.apiService.getSolicitudActiva(this.estudianteId);
+      this.historial = await this.apiService.getHistorial(this.estudianteId);
+    } catch (error) {
+      console.error(error);
+      this.error = 'No se pudieron cargar los datos desde Firebase.';
+      this.estudiante = null;
+      this.solicitudActiva = null;
+      this.historial = [];
+    } finally {
+      this.loading = false;
+    }
   }
 }
