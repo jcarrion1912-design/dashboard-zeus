@@ -1,10 +1,11 @@
+
 <div class="dashboard-wrapper">
 
   <!-- SIDEBAR -->
   <aside class="sidebar">
-    <div class="sidebar-brand">
-      <div class="brand-icon">⚡</div>
-      <span class="brand-name">ZEUS</span>
+    <div class="sidebar-brand" class="container">
+      
+      <span class="brand-name text-center">ZEUS</span>
     </div>
     <nav class="sidebar-nav">
       <a class="nav-item active">
@@ -13,7 +14,7 @@
       </a>
     </nav>
     <div class="sidebar-footer">
-      <button class="logout-btn">
+      <button class="logout-btn" (click)="cerrarSesion()">
         <span>↩</span> Cerrar sesión
       </button>
     </div>
@@ -29,19 +30,13 @@
         <span class="page-sub">Panel de Estudiante</span>
       </div>
       <div class="topbar-right">
-        <div class="notif-btn">
-          🔔
-          <span class="notif-badge">2</span>
-        </div>
-        <div class="topbar-avatar">
-          <img [src]="estudiante?.fotoUrl || 'assets/default-avatar.png'" alt="Avatar">
-        </div>
+
       </div>
     </header>
 
     <section class="status-card" *ngIf="loading">
       <div class="card-body">
-        <p class="card-empty">Cargando datos desde Firebase...</p>
+        <p class="card-empty">Cargando datos...</p>
       </div>
     </section>
 
@@ -141,10 +136,7 @@
 
     <!-- HISTORIAL -->
     <section class="historial-section" *ngIf="!loading">
-      <div class="section-header">
-        <h3 class="section-title">Historial de Solicitudes</h3>
-        <button class="btn-new" (click)="nuevaSolicitud()" [disabled]="saving">+ Nueva Solicitud</button>
-      </div>
+
 
       <div class="historial-table-wrapper">
         <table class="historial-table" *ngIf="historial.length > 0; else sinHistorial">

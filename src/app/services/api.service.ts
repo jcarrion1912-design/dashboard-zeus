@@ -5,10 +5,7 @@ import {
   query, where, getDocs,
   addDoc, updateDoc
 } from '@angular/fire/firestore';
-import {
-  Storage,
-  ref, uploadBytes, getDownloadURL
-} from '@angular/fire/storage';
+
 import { Estudiante } from '../model/estudiante';
 import { Solicitud } from '../model/solicitud';
 import { Asesor } from '../model/asesor';
@@ -19,8 +16,7 @@ import { Asesor } from '../model/asesor';
 export class ApiService {
 
   constructor(
-    private firestore: Firestore,
-    private storage: Storage
+    private firestore: Firestore
   ) {}
 
   // =====================
@@ -121,15 +117,45 @@ export class ApiService {
   // =====================
 
   async subirFotoPerfil(estudianteId: string, archivo: File): Promise<void> {
-    // 1. Subir imagen a Firebase Storage
-    const storageRef = ref(this.storage, `fotos-perfil/${estudianteId}`);
-    await uploadBytes(storageRef, archivo);
+  // Convertir y comprimir imagen a Base64
+  const base64 = await this.comprimirImagen(archivo, 150, 150);
+  
+  // Guardar directo en Firestore
+  const docRef = doc(this.firestore, 'estudiantes', estudianteId);
+  await updateDoc(docRef, { fotoUrl: base64 });
+}
 
-    // 2. Obtener URL pública
-    const url = await getDownloadURL(storageRef);
+private comprimirImagen(archivo: File, ancho: number, alto: number): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = (e: any) => {
+      const img = new Image();
+      img.src = e.target.result;
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = ancho;
+        canvas.height = alto;
+        const ctx = canvas.getContext('2d');
+        ctx?.drawImage(img, 0, 0, ancho, alto);
+        resolve(canvas.toDataURL('image/jpeg', 0.7));
+      };
+      img.onerror = reject;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(archivo);
+  });
+}
 
-    // 3. Guardar URL en Firestore
-    const docRef = doc(this.firestore, 'estudiantes', estudianteId);
-    await updateDoc(docRef, { fotoUrl: url });
+
+
+  async getEstudiantePorEmail(email: string): Promise<Estudiante | null> {
+  const col = collection(this.firestore, 'estudiantes');
+  const q = query(col, where('email', '==', email));
+  const snap = await getDocs(q);
+  if (!snap.empty) {
+    const d = snap.docs[0];
+    return { id: d.id, ...d.data() } as Estudiante;
   }
+  return null;
+}
 }

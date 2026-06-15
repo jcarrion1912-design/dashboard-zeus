@@ -5,6 +5,8 @@ import { Solicitud } from '../../model/solicitud';
 import { ApiService } from '../../services/api.service';
 import { isPlatformBrowser } from '@angular/common';
 
+import { Auth, signOut } from '@angular/fire/auth';
+import { Router } from '@angular/router'; 
 @Component({
   selector: 'app-dashboard',
   standalone: true,
@@ -22,12 +24,14 @@ export class DashboardComponent implements OnInit {
   message = '';
   error = '';
 
-  private readonly estudianteId = 'i20240';
+  private estudianteId = '';
 
   constructor(
     private readonly apiService: ApiService,
     private readonly ngZone: NgZone,
     private readonly cdr: ChangeDetectorRef,
+    private readonly auth: Auth, 
+    private readonly router: Router,
     @Inject(PLATFORM_ID) private readonly platformId: object
   ) {}
 
@@ -37,6 +41,21 @@ export class DashboardComponent implements OnInit {
       return;
     }
 
+      
+  const user = this.auth.currentUser;
+  if (!user?.email) {
+    this.error = 'No hay sesión activa.';
+    this.loading = false;
+    return;
+  }
+  const estudiante = await this.apiService.getEstudiantePorEmail(user.email);
+  if (!estudiante) {
+    this.error = 'No se encontró el estudiante.';
+    this.loading = false;
+    return;
+  }
+  this.estudianteId = estudiante.id!;
+  
     this.ngZone.run(() => {
       void this.cargarDatos();
     });
@@ -99,4 +118,20 @@ export class DashboardComponent implements OnInit {
       this.cdr.detectChanges();
     }
   }
+    
+  
+async cerrarSesion(): Promise<void> {
+  
+  this.ngZone.run(async () => {
+    try {
+      console.log('Cerrando sesión...');
+      await signOut(this.auth);
+      console.log('Sesión cerrada, redirigiendo...');
+      await this.router.navigateByUrl('/login', { replaceUrl: true });
+    } catch (error) {
+      console.error('Error al cerrar sesión:', error);
+      this.error = 'No se pudo cerrar sesión.';
+    }
+  });
+}
 }

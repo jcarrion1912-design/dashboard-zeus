@@ -2,9 +2,14 @@
   <div class="login-card">
 
     <div class="login-header">
-      <img src="assets/zeus_icon.png" alt="Logo Zeus" class="logo" />
+      <img src="assets/zeus_icon_preview.png" alt="Logo Zeus" class="logo" />
       <h1>Bienvenido</h1>
       <p>Ingresa tus credenciales para continuar</p>
+      <pre>Profesor buenas :D
+        
+   correo: jorge@gmail.com
+contraseña: jorge123
+      </pre>
     </div>
 
     <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
@@ -15,7 +20,7 @@
           id="email"
           type="email"
           formControlName="email"
-          placeholder="usuario@correo.com"
+          placeholder="usuario@gmail.com"
           [class.input-error]="email?.invalid && email?.touched"
           autocomplete="email"
         />
